@@ -67,7 +67,7 @@ xcodebuild test -project DLNAviewer.xcodeproj -scheme DLNAviewer -destination 'p
     先頭のため自動選択で誤りやすい）。
   - `.xcodeproj` は未コミットなので、`ci_scripts/ci_post_clone.sh` がクローン後に `xcodegen generate`
     する（これが無いと Xcode Cloud がプロジェクトを見つけられない）。
-- **macOS 版は配布しない**（Mac では iPad 版アプリを使う運用。macOS ターゲット自体はテスト実行・
+- **macOS 版は配布しない**（Mac では iPad 版アプリを使う運用＝`make mac`。macOS ターゲット自体はテスト実行・
   ローカルビルド用に残している）。過去に GitHub Actions（タグ push 起点）で GitHub Release を
   出していたが廃止済み。タグは履歴として残っている。
 - Xcode Cloud の Start Condition は **タグ push 起点**（`v1.0.51` 形式のタグ）。`main` マージだけでは
@@ -85,6 +85,13 @@ xcodebuild test -project DLNAviewer.xcodeproj -scheme DLNAviewer -destination 'p
   `https://ota.mtkg/dlnaviewer` の index.html から `itms-services://` でインストールする。Ad Hoc の
   ため配布先デバイスは事前に Apple Developer の Devices へ登録が必要（App Store Connect の証明書とは
   別枠）。`OTA_URL=https://example.com` で別サーバへ、`--no-deploy` で `build/ota/` に作るだけに切替可。
+- **この Mac（Apple Silicon）で iPad 版を動かす**ときは `make mac`（実体は `Scripts/mac-install.sh`）。
+  `ota.sh --no-deploy` で同じ Ad Hoc ipa を作り、起動中のアプリを終了し、既存の `DLNAviewer*.app` を
+  `sudo rm -rf` してから ipa を `open` して `/Applications/DLNAviewer.app` に入れる（消さずに開くと
+  上書きされず `DLNAviewer 2.app` と別名で増える。インストーラが root 所有で置くので sudo が要る）。
+  プロジェクト側の変更は不要（メインターゲットが macOS ネイティブ対応のため Xcode の「Designed for iPad」実行先は使えないが、Ad Hoc ipa なら動く）。
+  Mac の Provisioning UDID を Devices に登録済みであることが前提。Mac の Safari では
+  `itms-services://` は使えない。
 
 ### バージョンを上げる（リリース手順）
 
